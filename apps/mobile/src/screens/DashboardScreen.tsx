@@ -6,6 +6,7 @@ import {
   Pressable,
   SafeAreaView,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -45,6 +46,7 @@ const WishlistRow = memo(function WishlistRow({
   onCancelEdit,
   onPress,
   onOpenPublic,
+  onShareCode,
   onDelete,
 }: {
   styles: Styles;
@@ -62,6 +64,7 @@ const WishlistRow = memo(function WishlistRow({
   onCancelEdit: () => void;
   onPress: (id: string) => void;
   onOpenPublic: (wishlist: Wishlist) => void;
+  onShareCode: (slug: string, title: string) => void;
   onDelete: (id: string) => void;
 }) {
   return (
@@ -95,6 +98,9 @@ const WishlistRow = memo(function WishlistRow({
         <>
           <Text style={styles.listTitle}>{list.title}</Text>
           <Text style={styles.listMeta}>{count} товаров</Text>
+          {list.share_slug ? (
+            <Text style={styles.listCode}>Код: {list.share_slug}</Text>
+          ) : null}
         </>
       )}
         <View style={styles.row}>
@@ -118,6 +124,14 @@ const WishlistRow = memo(function WishlistRow({
             onPress={() => onOpenPublic(list)}
           >
             <Text style={styles.smallBtnText}>Публичный</Text>
+          </Pressable>
+        ) : null}
+        {list.share_slug ? (
+          <Pressable
+            style={styles.smallBtn}
+            onPress={() => onShareCode(list.share_slug as string, list.title)}
+          >
+            <Text style={styles.smallBtnText}>Поделиться кодом</Text>
           </Pressable>
         ) : null}
         <Pressable style={styles.smallBtnDanger} onPress={() => onDelete(list.id)}>
@@ -646,6 +660,18 @@ export function DashboardScreen({ navigation }: Props) {
     [navigation],
   );
 
+  const shareWishlistCode = useCallback(
+    async (slug: string, wishlistTitle: string) => {
+      const message = `Вишлист "${wishlistTitle}". Код списка: ${slug}\nОткройте вкладку Public и введите этот код.`;
+      try {
+        await Share.share({ message });
+      } catch {
+        showToast({ text: 'Не удалось открыть окно шаринга', kind: 'error' });
+      }
+    },
+    [showToast],
+  );
+
   if (loading) {
     return (
       <SafeAreaView style={styles.safe}>
@@ -748,6 +774,7 @@ export function DashboardScreen({ navigation }: Props) {
                 onPress={setSelectedWishlistId}
                 onDelete={deleteWishlist}
                 onOpenPublic={openPublic}
+                onShareCode={shareWishlistCode}
               />
             ))
           )}
@@ -940,6 +967,7 @@ function createStyles(colors: ThemeColors) {
     editWrap: { gap: 8 },
     listTitle: { color: colors.text, fontWeight: '700' },
     listMeta: { color: colors.textMuted, marginTop: 4 },
+    listCode: { color: colors.secondary, marginTop: 4, fontSize: 12, fontWeight: '600' },
     row: { flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' },
     smallBtn: {
       borderWidth: 1,

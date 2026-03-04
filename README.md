@@ -62,6 +62,57 @@ npm run dev:web
 2. `cd apps/api && cp .env.example .env && python3 -m venv .venv && source .venv/bin/activate && pip install -e '.[dev]' && alembic upgrade head && uvicorn app.main:app --reload --port 8100`
 3. В другом терминале: `npm install && cp apps/web/.env.example apps/web/.env.local && npm run dev:web`
 
+## Для работодателя: как быстро протестировать
+
+### Вариант A: Web (самый простой)
+
+1. Поднять инфраструктуру:
+   - `docker compose -f infra/docker-compose.yml up -d`
+2. Запустить API:
+   - `cd apps/api`
+   - `cp .env.example .env`
+   - `python3 -m venv .venv && source .venv/bin/activate`
+   - `pip install -e '.[dev]'`
+   - `alembic upgrade head`
+   - `uvicorn app.main:app --reload --port 8100`
+3. Запустить фронтенд:
+   - `npm install`
+   - `cp apps/web/.env.example apps/web/.env.local`
+   - `npm run dev:web`
+4. Открыть:
+   - `http://localhost:3000/auth`
+
+### Вариант B: iOS app (React Native CLI)
+
+Требуется Mac + Xcode.
+
+1. Инфраструктура:
+   - `docker compose -f infra/docker-compose.yml up -d`
+2. API для мобильного клиента:
+   - `cd apps/api`
+   - `cp .env.example .env`
+   - `python3 -m venv .venv && source .venv/bin/activate`
+   - `pip install -e '.[dev]'`
+   - `alembic upgrade head`
+   - `uvicorn app.main:app --reload --port 8000`
+3. iOS зависимости:
+   - `npm install`
+   - `cd apps/mobile/ios`
+   - `bundle install`
+   - `bundle exec pod install --repo-update`
+4. Запуск приложения:
+   - в одном терминале: `npm --workspace @wishlist/mobile run start -- --reset-cache`
+   - в другом терминале: `npm --workspace @wishlist/mobile run ios`
+
+### Smoke test checklist
+
+- Регистрация / логин.
+- Создание вишлиста и 1-2 подарков.
+- Редактирование названий (inline edit).
+- Удаление с undo через toast.
+- Переход в публичный экран по slug, резерв и вклад.
+- Проверка realtime/активности.
+
 ## Planned feature set
 
 - Email/password auth with JWT access + refresh tokens

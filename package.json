@@ -1,0 +1,21 @@
+{
+  "name": "social-wishlist",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web",
+    "apps/mobile",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace @wishlist/web run dev",
+    "build:web": "npm --workspace @wishlist/web run build",
+    "lint:web": "npm --workspace @wishlist/web run lint",
+    "test:web": "npm --workspace @wishlist/web run test",
+    "test:e2e": "npm --workspace @wishlist/web run e2e",
+    "e2e:install": "npm --workspace @wishlist/web run e2e:install",
+    "dev:mobile": "npm --workspace @wishlist/mobile run start",
+    "ios:mobile": "npm --workspace @wishlist/mobile run ios",
+    "lint:mobile": "npm --workspace @wishlist/mobile run lint"
+  }
+}
